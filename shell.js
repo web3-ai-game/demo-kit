@@ -1,182 +1,240 @@
-(function () {
+(() => {
   "use strict";
 
-  var LANG_KEY = "dw-demo-lang";
-  var listeners = [];
+  const LANG_KEY = "oece-demo-lang";
+  const PREFIX = "oece-v2-";
+  const listeners = [];
 
-  var PRODUCTS = [
-    ["booking", "預約", "Book"],
-    ["quote", "報價", "Quote"],
-    ["ticket", "工單", "Tickets"],
-    ["stock", "庫存", "Stock"]
+  const PRODUCTS = [
+    { id: "booking", zh: "預約", en: "Booking" },
+    { id: "quote", zh: "報價單", en: "Quotes" },
+    { id: "ticket", zh: "工單", en: "Support" },
+    { id: "stock", zh: "庫存", en: "Inventory" }
   ];
 
-  function lang() {
+  const lang = () => {
     try {
-      return localStorage.getItem(LANG_KEY) === "en" ? "en" : "zh";
+      const v = localStorage.getItem(LANG_KEY) || localStorage.getItem("dw-demo-lang");
+      return v === "en" ? "en" : "zh";
     } catch (e) {
       return "zh";
     }
-  }
+  };
+  const isZh = () => lang() !== "en";
+  const tr = (zh, en) => (isZh() ? zh : en);
+  const t = (map) => (!map ? "" : typeof map === "string" ? map : map[lang()] || map.zh || "");
 
-  function t(map) {
-    if (!map) return "";
-    if (typeof map === "string") return map;
-    return map[lang()] || map.zh || "";
-  }
+  const esc = (value) => String(value == null ? "" : value).replace(/[&<>"']/g, (ch) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
 
-  function esc(value) {
-    return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
-    });
-  }
+  const productId = () => document.body.dataset.product || "home";
 
-  function load(key) {
+  const load = (key) => {
     try {
-      var raw = localStorage.getItem(key);
+      const raw = localStorage.getItem(PREFIX + key);
       return raw ? JSON.parse(raw) : null;
     } catch (e) {
       return null;
     }
-  }
+  };
+  const save = (key, value) => {
+    try { localStorage.setItem(PREFIX + key, JSON.stringify(value)); } catch (e) {}
+  };
 
-  function save(key, value) {
+  // ---- dates -------------------------------------------------------------
+  const pad = (n) => String(n).padStart(2, "0");
+  const ymd = (d) => {
+    const x = d instanceof Date ? d : new Date(d);
+    return x.getFullYear() + "-" + pad(x.getMonth() + 1) + "-" + pad(x.getDate());
+  };
+  const fromYmd = (s) => {
+    const [y, m, d] = s.split("-").map(Number);
+    return new Date(y, m - 1, d, 12, 0, 0, 0);
+  };
+  const addDays = (d, n) => {
+    const x = new Date(d instanceof Date ? d.getTime() : d);
+    x.setHours(12, 0, 0, 0);
+    x.setDate(x.getDate() + n);
+    return x;
+  };
+  const WD = { zh: ["週日", "週一", "週二", "週三", "週四", "週五", "週六"], en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] };
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const weekday = (s) => WD[lang()][fromYmd(s).getDay()];
+  const dateLabel = (s) => {
+    const d = fromYmd(s);
+    return isZh()
+      ? (d.getMonth() + 1) + "月" + d.getDate() + "日 " + WD.zh[d.getDay()]
+      : WD.en[d.getDay()] + ", " + MON[d.getMonth()] + " " + d.getDate();
+  };
+  const shortDate = (s) => {
+    const d = fromYmd(s);
+    return isZh() ? (d.getMonth() + 1) + "/" + d.getDate() : MON[d.getMonth()] + " " + d.getDate();
+  };
+  const relDay = (s) => {
+    const diff = Math.round((fromYmd(s) - fromYmd(ymd(new Date()))) / 86400000);
+    if (diff === 0) return tr("今天", "Today");
+    if (diff === 1) return tr("明天", "Tomorrow");
+    if (diff === -1) return tr("昨天", "Yesterday");
+    return weekday(s);
+  };
+  const stamp = (iso) => {
+    const d = new Date(iso);
+    return (isZh() ? (d.getMonth() + 1) + "/" + d.getDate() : MON[d.getMonth()] + " " + d.getDate()) +
+      " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  };
+  const ago = (iso) => {
+    const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+    if (s < 60) return tr("剛剛", "just now");
+    if (s < 3600) return Math.floor(s / 60) + tr(" 分鐘前", " min ago");
+    if (s < 86400) return Math.floor(s / 3600) + tr(" 小時前", " h ago");
+    if (s < 86400 * 7) return Math.floor(s / 86400) + tr(" 天前", " d ago");
+    return stamp(iso);
+  };
+  const toMin = (hhmm) => {
+    const [h, m] = hhmm.split(":").map(Number);
+    return h * 60 + m;
+  };
+  const fromMin = (n) => pad(Math.floor(n / 60)) + ":" + pad(n % 60);
+
+  const money = (n) => "NT$" + Math.round(Number(n) || 0).toLocaleString("en-US");
+
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+  // ---- roles (who is looking at the demo) --------------------------------
+  const role = () => {
     try {
-      localStorage.setItem(key, JSON.stringify(value));
-    } catch (e) {}
-  }
-
-  function pad(n) {
-    return String(n).padStart(2, "0");
-  }
-
-  function ymd(input) {
-    if (typeof input === "string" && /^\d{4}-\d{2}-\d{2}/.test(input)) return input.slice(0, 10);
-    var d = input instanceof Date ? input : new Date(input);
-    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
-  }
-
-  function hm(input) {
-    var d = input instanceof Date ? input : new Date(input);
-    return pad(d.getHours()) + ":" + pad(d.getMinutes());
-  }
-
-  function stamp(input) {
-    if (typeof input === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(input)) {
-      return input.slice(0, 10).replace(/-/g, ".") + " " + input.slice(11, 16);
-    }
-    return ymd(input).replace(/-/g, ".") + " " + hm(input);
-  }
-
-  function money(n) {
-    return "US$" + Number(n).toLocaleString("en-US");
-  }
-
-  function productId() {
-    return document.body.dataset.product || "home";
-  }
-
-  function role() {
-    try {
-      return localStorage.getItem("dw-role-" + productId()) === "admin" ? "admin" : "guest";
+      return localStorage.getItem(PREFIX + "role-" + productId()) === "admin" ? "admin" : "guest";
     } catch (e) {
       return "guest";
     }
-  }
+  };
+  const setRole = (next) => {
+    try { localStorage.setItem(PREFIX + "role-" + productId(), next === "admin" ? "admin" : "guest"); } catch (e) {}
+    emit();
+    window.scrollTo({ top: 0 });
+  };
 
-  function applyLangAttr() {
-    var L = lang();
-    document.documentElement.lang = L === "en" ? "en" : "zh-Hant";
-    document.documentElement.dataset.lang = L;
-  }
+  /* Page heading plus the "who are you" switch. views = { guest: {zh,en,hintZh,hintEn}, admin: {...} } */
+  const head = (title, desc, views) => {
+    let sw = "";
+    if (views) {
+      const r = role();
+      const btn = (id) =>
+        '<button type="button" data-set-role="' + id + '" aria-pressed="' + (r === id) + '">' + esc(t(views[id])) + "</button>";
+      sw =
+        '<div class="viewswitch">' +
+          '<span class="vs-label">' + tr("切換視角", "Switch view") + "</span>" +
+          '<div class="seg seg-lg" role="group" aria-label="' + tr("切換視角", "Switch view") + '">' + btn("guest") + btn("admin") + "</div>" +
+          '<p class="vs-hint">' + esc(t(views[r].hint)) + "</p>" +
+        "</div>";
+    }
+    return '<div class="page-head"><div class="ph-text"><h1>' + esc(title) + '</h1><p class="lede">' + esc(desc) + "</p></div>" + sw + "</div>";
+  };
 
-  function applyStatic() {
-    var L = lang();
-    document.querySelectorAll("[data-zh]").forEach(function (el) {
-      var value = el.getAttribute(L === "en" ? "data-en" : "data-zh");
-      if (value != null) el.textContent = value;
+  // ---- toast -------------------------------------------------------------
+  let toastTimer = null;
+  const toast = (msg, kind) => {
+    let el = document.getElementById("toast");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "toast";
+      el.className = "toast";
+      el.setAttribute("role", "status");
+      el.setAttribute("aria-live", "polite");
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.dataset.kind = kind || "ok";
+    el.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("on"), 2600);
+  };
+
+  const download = (name, text, type) => {
+    const blob = new Blob([text], { type: type || "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  };
+
+  const resetDemo = () => {
+    const p = productId();
+    if (!window.confirm(tr("把這個演示恢復成一開始的示範資料？你自己加的內容會清掉。", "Reset this demo to its starting sample data? Anything you added will be cleared."))) return;
+    try {
+      localStorage.removeItem(PREFIX + p);
+      localStorage.removeItem("dw-" + p + "-v1");
+    } catch (e) {}
+    window.location.reload();
+  };
+
+  // ---- chrome ------------------------------------------------------------
+  const applyLangAttr = () => {
+    document.documentElement.lang = isZh() ? "zh-Hant" : "en";
+    document.documentElement.dataset.lang = lang();
+  };
+
+  const applyStatic = () => {
+    document.querySelectorAll("[data-zh]").forEach((el) => {
+      const v = el.getAttribute(isZh() ? "data-zh" : "data-en");
+      if (v != null) el.textContent = v;
     });
-    var skip = document.querySelector(".skip");
-    if (skip && !skip.hasAttribute("data-zh")) skip.textContent = L === "en" ? "Content" : "內容";
-  }
+    const skip = document.querySelector(".skip");
+    if (skip) skip.textContent = tr("跳到內容", "Skip to content");
+  };
 
-  function hrefFor(id) {
-    var home = productId() === "home";
-    return home ? id + "/" : "../" + id + "/";
-  }
-
-  function paintChrome() {
-    var header = document.querySelector("[data-chrome]");
+  const paintChrome = () => {
+    const header = document.querySelector("[data-chrome]");
     if (!header) return;
-    var L = lang();
-    var current = productId();
-    var showRole = document.body.dataset.roles !== "off";
-    var R = role();
-    var links = PRODUCTS.map(function (item) {
-      var currentAttr = item[0] === current ? ' aria-current="page"' : "";
-      return '<a href="' + hrefFor(item[0]) + '"' + currentAttr + ">" + esc(L === "en" ? item[2] : item[1]) + "</a>";
-    }).join("");
-    var roleHtml = showRole
-      ? '<div class="seg" role="group" aria-label="' + (L === "en" ? "Role" : "身份") + '">' +
-          '<button type="button" data-set-role="guest" aria-pressed="' + (R !== "admin") + '">' + (L === "en" ? "Guest" : "訪客") + "</button>" +
-          '<button type="button" data-set-role="admin" aria-pressed="' + (R === "admin") + '">' + (L === "en" ? "Manage" : "管理") + "</button>" +
-        "</div>"
-      : "";
+    const current = productId();
+    const home = current === "home";
+    const links = PRODUCTS.map((p) =>
+      '<a href="' + (home ? p.id + "/" : "../" + p.id + "/") + '"' + (p.id === current ? ' aria-current="page"' : "") + ">" +
+        esc(t(p)) + "</a>").join("");
     header.innerHTML =
       '<div class="top-inner">' +
-        '<a class="brand" href="' + (current === "home" ? "./" : "../") + '">OECE</a>' +
-        '<nav class="prod" aria-label="' + (L === "en" ? "Demos" : "演示") + '">' + links + "</nav>" +
-        '<div class="tools">' + roleHtml +
-          '<div class="seg" role="group" aria-label="' + (L === "en" ? "Language" : "語言") + '">' +
-            '<button type="button" data-set-lang="zh" aria-pressed="' + (L !== "en") + '">繁</button>' +
-            '<button type="button" data-set-lang="en" aria-pressed="' + (L === "en") + '">EN</button>' +
+        '<a class="brand" href="' + (home ? "./" : "../") + '">OECE <span class="brand-tag">Demo</span></a>' +
+        '<nav class="prod" aria-label="' + tr("演示", "Demos") + '">' + links + "</nav>" +
+        '<div class="tools">' +
+          (home ? "" : '<button type="button" class="btn-ghost btn-sm" data-reset>' + tr("重置資料", "Reset") + "</button>") +
+          '<div class="seg" role="group" aria-label="' + tr("語言", "Language") + '">' +
+            '<button type="button" data-set-lang="zh" aria-pressed="' + isZh() + '">繁中</button>' +
+            '<button type="button" data-set-lang="en" aria-pressed="' + !isZh() + '">EN</button>' +
           "</div>" +
         "</div>" +
       "</div>";
-    header.querySelectorAll("[data-set-lang]").forEach(function (btn) {
-      btn.addEventListener("click", function () { setLang(btn.dataset.setLang); });
-    });
-    header.querySelectorAll("[data-set-role]").forEach(function (btn) {
-      btn.addEventListener("click", function () { setRole(btn.dataset.setRole); });
-    });
-  }
+  };
 
-  function emit() {
+  const emit = () => {
     applyLangAttr();
     applyStatic();
     paintChrome();
-    listeners.forEach(function (fn) { fn(); });
-  }
+    listeners.forEach((fn) => fn());
+  };
 
-  function setLang(next) {
+  const setLang = (next) => {
     try { localStorage.setItem(LANG_KEY, next === "en" ? "en" : "zh"); } catch (e) {}
     emit();
-  }
+  };
 
-  function setRole(next) {
-    try { localStorage.setItem("dw-role-" + productId(), next === "admin" ? "admin" : "guest"); } catch (e) {}
-    emit();
-  }
-
-  function onChange(fn) { listeners.push(fn); }
+  document.addEventListener("click", (e) => {
+    const langBtn = e.target.closest("[data-set-lang]");
+    if (langBtn) return setLang(langBtn.dataset.setLang);
+    const roleBtn = e.target.closest("[data-set-role]");
+    if (roleBtn) return setRole(roleBtn.dataset.setRole);
+    if (e.target.closest("[data-reset]")) resetDemo();
+  });
 
   applyLangAttr();
   applyStatic();
   paintChrome();
 
   window.DW = {
-    lang: lang,
-    setLang: setLang,
-    role: role,
-    setRole: setRole,
-    t: t,
-    esc: esc,
-    load: load,
-    save: save,
-    ymd: ymd,
-    hm: hm,
-    stamp: stamp,
-    money: money,
-    onChange: onChange
+    lang, isZh, tr, t, esc, load, save,
+    ymd, fromYmd, addDays, weekday, dateLabel, shortDate, relDay, stamp, ago, toMin, fromMin,
+    money, uid, role, setRole, head, toast, download,
+    onChange: (fn) => listeners.push(fn)
   };
 })();
