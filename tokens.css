@@ -1,28 +1,38 @@
-/* Shared tokens for the five DeepWeay demos.
-   Accent is only for the primary button, the current selection, and the focus ring. */
+/* Shared tokens for the four OECE demos. */
 
 :root {
   --bg: #141311;
   --surface: #1c1a17;
+  --surface-2: #24221e;
   --ink: #f5f5f7;
-  --muted: #8a8a9c;
-  --line: rgba(255, 255, 255, 0.08);
+  --muted: #a6a6b4;
+  --faint: #74747f;
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.18);
   --accent: #d97757;
   --accent-ink: #1a120e;
-  --paper: #f3efe6;
+  --accent-soft: rgba(217, 119, 87, 0.15);
+  --ok: #62c28e;
+  --ok-soft: rgba(98, 194, 142, 0.14);
+  --warn: #e5b54a;
+  --warn-soft: rgba(229, 181, 74, 0.14);
+  --bad: #f07272;
+  --bad-soft: rgba(240, 114, 114, 0.14);
+  --info: #7aaefc;
+  --info-soft: rgba(122, 174, 252, 0.14);
+  --paper: #f7f4ee;
   --paper-ink: #1a1815;
-  --paper-muted: #7b7568;
-  --paper-rule: #d5cdbc;
+  --paper-muted: #6b6558;
+  --paper-rule: #dcd5c6;
   --seal: #b5361f;
-  --seal-ink: #fdf8f0;
   --radius: 12px;
-  --max: 1120px;
+  --radius-sm: 8px;
+  --max: 1160px;
   --gutter: 24px;
-  --sans: "Noto Sans TC", "PingFang TC", "Hiragino Sans TC", "Helvetica Neue", sans-serif;
-  --serif: "Instrument Serif", "Newsreader", Georgia, serif;
-  --prose: "Newsreader", "Noto Serif TC", Georgia, serif;
-  --cjk: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
-  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  /* System stacks only: no webfont download, nothing to swap. */
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --cjk: "PingFang TC", "Noto Sans TC", "Hiragino Sans TC", "Microsoft JhengHei", -apple-system, sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
   color-scheme: dark;
 }
 
@@ -44,14 +54,15 @@ body {
   font-family: var(--sans);
   font-size: 15px;
   line-height: 1.55;
-  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
 
 button, input, textarea, select { font: inherit; color: inherit; }
+/* 16px stops iOS Safari from zooming into focused fields. */
+input, textarea, select { font-size: 16px; }
 button { cursor: pointer; }
 a { color: inherit; text-decoration: none; }
-img { max-width: 100%; }
+img, svg { max-width: 100%; }
 
 ::selection { background: var(--accent); color: var(--accent-ink); }
 
@@ -61,43 +72,25 @@ img { max-width: 100%; }
   outline-offset: 2px;
 }
 
-input:focus-visible,
-textarea:focus-visible,
-select:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 0;
-  border-color: transparent;
-}
-
 .num, .mono {
   font-family: var(--mono);
   font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum" 1;
 }
 
 h1 {
-  margin: 0 0 12px;
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: clamp(2.4rem, 5vw, 3.5rem);
-  line-height: 0.98;
-  letter-spacing: -0.03em;
+  margin: 0 0 6px;
+  font-weight: 650;
+  font-size: clamp(1.6rem, 3.4vw, 2.2rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
 }
 
-html[lang="zh-Hant"] h1 {
-  font-family: var(--cjk);
-  font-weight: 600;
-  font-size: clamp(2rem, 4.4vw, 2.9rem);
-  line-height: 1.12;
-  letter-spacing: 0.01em;
-}
+html[lang="zh-Hant"] h1 { font-family: var(--cjk); letter-spacing: 0.01em; }
 
 h2, h3 {
   margin: 0;
-  font-family: inherit;
-  font-size: 15px;
-  font-weight: 500;
-  letter-spacing: 0;
+  font-size: 16px;
+  font-weight: 600;
   line-height: 1.4;
 }
 
