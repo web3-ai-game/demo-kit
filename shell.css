@@ -365,7 +365,7 @@ textarea.field { min-height: 120px; resize: vertical; }
 
 html[lang="zh-Hant"] .letter p {
   font-family: var(--cjk);
-  font-weight: 600;
+  font-weight: 400;
   font-size: 17px;
   line-height: 1.8;
 }

@@ -25,7 +25,7 @@ window.TICKET_SEED = {
       replies: [
         {
           at: "2026-11-06T18:40:00+08:00",
-          by: "DeepWeay",
+          by: "OECE",
           text: {
             zh: "已改成曼谷時間。信末加了一句：這張確認只留在你的瀏覽器。",
             en: "Switched to Bangkok time. Added one line at the end: this confirmation stays in your browser."
@@ -46,7 +46,7 @@ window.TICKET_SEED = {
       replies: [
         {
           at: "2026-11-04T15:02:00+08:00",
-          by: "DeepWeay",
+          by: "OECE",
           text: {
             zh: "印章改到右上。合計單獨一行。這張可以關了。",
             en: "Moved the seal to the top right. The total has its own line. This one can close."

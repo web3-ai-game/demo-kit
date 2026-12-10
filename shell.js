@@ -5,7 +5,6 @@
   var listeners = [];
 
   var PRODUCTS = [
-    ["card-shop", "卡密", "Cards"],
     ["booking", "預約", "Book"],
     ["quote", "報價", "Quote"],
     ["ticket", "工單", "Tickets"],
@@ -125,7 +124,7 @@
       : "";
     header.innerHTML =
       '<div class="top-inner">' +
-        '<a class="brand" href="' + (current === "home" ? "./" : "../") + '">DeepWeay</a>' +
+        '<a class="brand" href="' + (current === "home" ? "./" : "../") + '">OECE</a>' +
         '<nav class="prod" aria-label="' + (L === "en" ? "Demos" : "演示") + '">' + links + "</nav>" +
         '<div class="tools">' + roleHtml +
           '<div class="seg" role="group" aria-label="' + (L === "en" ? "Language" : "語言") + '">' +

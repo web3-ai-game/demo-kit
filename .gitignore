@@ -1,2 +1,7 @@
 .DS_Store
 *.log
+# secrets / tooling: never commit, never deploy
+.env*
+*.rtf
+.wrangler/
+dist/
