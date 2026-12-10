@@ -1,5 +1,5 @@
 window.QUOTE_SEED = {
-  number: "DW-Q-2026-014",
+  number: "OECE-Q-2026-014",
   issued: "2026-11-07",
   validDays: 14,
   client: { zh: "致　準備做三語品牌站的人", en: "For the person about to commission a three-language brand site" },

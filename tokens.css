@@ -1,4 +1,4 @@
-/* Shared tokens for the five DeepWeay demos.
+/* Shared tokens for the four OECE demos.
    Accent is only for the primary button, the current selection, and the focus ring. */
 
 :root {
@@ -18,11 +18,12 @@
   --radius: 12px;
   --max: 1120px;
   --gutter: 24px;
-  --sans: "Noto Sans TC", "PingFang TC", "Hiragino Sans TC", "Helvetica Neue", sans-serif;
-  --serif: "Instrument Serif", "Newsreader", Georgia, serif;
-  --prose: "Newsreader", "Noto Serif TC", Georgia, serif;
-  --cjk: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
-  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  /* System stacks only: no webfont download, nothing to swap. */
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --serif: var(--sans);
+  --prose: var(--sans);
+  --cjk: "PingFang TC", "Noto Sans TC", "Hiragino Sans TC", "Microsoft JhengHei", -apple-system, sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
   color-scheme: dark;
 }
 
@@ -78,10 +79,10 @@ select:focus-visible {
 h1 {
   margin: 0 0 12px;
   font-family: var(--serif);
-  font-weight: 400;
-  font-size: clamp(2.4rem, 5vw, 3.5rem);
-  line-height: 0.98;
-  letter-spacing: -0.03em;
+  font-weight: 600;
+  font-size: clamp(2.2rem, 5vw, 3.2rem);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
 }
 
 html[lang="zh-Hant"] h1 {

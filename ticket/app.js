@@ -159,7 +159,7 @@
       var text = field.value.trim();
       ticket.replies.push({
         at: new Date().toISOString(),
-        by: "DeepWeay",
+        by: "OECE",
         text: { zh: text, en: text }
       });
       if (ticket.status === "new") ticket.status = "open";
