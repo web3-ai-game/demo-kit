@@ -14,12 +14,12 @@ window.BOOK_SEED = {
   ],
   // day = index into the list of open days starting today
   sample: [
-    { day: 0, time: "10:30", service: "cut", name: "陳小姐", phone: "0912-345-678", status: "arrived" },
-    { day: 0, time: "13:00", service: "color", name: "林先生", phone: "0922-111-333", note: "想染深棕色" },
+    { day: 0, time: "10:30", service: "cut", name: { zh: "陳小姐", en: "Ms Chen" }, phone: "0912-345-678", status: "arrived" },
+    { day: 0, time: "13:00", service: "color", name: { zh: "林先生", en: "Mr Lin" }, phone: "0922-111-333", note: { zh: "想染深棕色", en: "Wants a dark brown" } },
     { day: 0, time: "16:30", service: "wash", name: "Amy", phone: "0955-888-020" },
-    { day: 1, time: "11:00", service: "cut", name: "王先生", phone: "0933-222-444" },
-    { day: 1, time: "15:00", service: "consult", name: "張小姐", phone: "0988-765-432", note: "頭皮比較敏感" },
-    { day: 2, time: "14:00", service: "color", name: "黃小姐", phone: "0910-020-304" },
-    { day: 3, time: "10:00", service: "cut", name: "李先生", phone: "0975-123-987" }
+    { day: 1, time: "11:00", service: "cut", name: { zh: "王先生", en: "Mr Wang" }, phone: "0933-222-444" },
+    { day: 1, time: "15:00", service: "consult", name: { zh: "張小姐", en: "Ms Chang" }, phone: "0988-765-432", note: { zh: "頭皮比較敏感", en: "Sensitive scalp" } },
+    { day: 2, time: "14:00", service: "color", name: { zh: "黃小姐", en: "Ms Huang" }, phone: "0910-020-304" },
+    { day: 3, time: "10:00", service: "cut", name: { zh: "李先生", en: "Mr Lee" }, phone: "0975-123-987" }
   ]
 };

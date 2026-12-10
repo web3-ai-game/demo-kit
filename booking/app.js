@@ -197,7 +197,7 @@
       '<dl class="kv">' +
         "<dt>" + tr("服務", "Service") + "</dt><dd>" + esc(t(s)) + "</dd>" +
         "<dt>" + tr("時間", "When") + "</dt><dd>" + esc(DW.dateLabel(b.ymd)) + ' <span class="num">' + b.time + "–" + endTime(b) + "</span></dd>" +
-        "<dt>" + tr("名字", "Name") + "</dt><dd>" + esc(b.name) + "</dd>" +
+        "<dt>" + tr("名字", "Name") + "</dt><dd>" + esc(t(b.name)) + "</dd>" +
         "<dt>" + tr("費用", "Price") + '</dt><dd class="num">' + priceLabel(s.price) + "</dd>" +
       "</dl>" +
       '<div class="actions">' +
@@ -215,7 +215,7 @@
     return '<h2 class="section-title">' + tr("我在這台裝置約過的", "Booked from this device") + "</h2>" +
       '<div class="list">' + list.map((b) =>
         '<div class="item"><span><span class="item-title">' + esc(t(svc(b.service))) + " · " + esc(DW.dateLabel(b.ymd)) + ' <span class="num">' + b.time + "</span></span>" +
-          '<span class="item-sub">' + esc(b.id) + " · " + esc(b.name) + "</span></span>" +
+          '<span class="item-sub">' + esc(b.id) + " · " + esc(t(b.name)) + "</span></span>" +
           '<span class="item-end">' + badge(b.status) +
             (b.status === "confirmed" ? '<button type="button" class="link-btn" data-act="cancel-mine" data-id="' + b.id + '">' + tr("取消", "Cancel") + "</button>" : "") +
           "</span></div>").join("") + "</div>";
@@ -286,9 +286,9 @@
     return '<div class="appt' + (b.status === "cancelled" ? " gone" : "") + '">' +
       '<div class="appt-time num">' + b.time + '<span>' + endTime(b) + "</span></div>" +
       '<div class="appt-main">' +
-        '<div class="appt-title">' + esc(b.name) + " " + badge(b.status) + (b.mine ? ' <span class="badge accent plain">' + tr("線上預約", "Online") + "</span>" : "") + "</div>" +
+        '<div class="appt-title">' + esc(t(b.name)) + " " + badge(b.status) + (b.mine ? ' <span class="badge accent plain">' + tr("線上預約", "Online") + "</span>" : "") + "</div>" +
         '<div class="appt-sub">' + esc(t(s)) + " · " + priceLabel(s.price) + ' · <a href="tel:' + esc(b.phone.replace(/[^\d+]/g, "")) + '">' + esc(b.phone) + "</a></div>" +
-        (b.note ? '<div class="appt-note">' + esc(b.note) + "</div>" : "") +
+        (t(b.note) ? '<div class="appt-note">' + esc(t(b.note)) + "</div>" : "") +
       "</div>" +
       '<div class="appt-acts">' + acts + "</div>" +
     "</div>";
@@ -340,7 +340,7 @@
     b.status = st;
     persist();
     render();
-    if (st !== "confirmed") DW.toast(b.name + " · " + t(STATUS[st]));
+    if (st !== "confirmed") DW.toast(t(b.name) + " · " + t(STATUS[st]));
   }
 
   root.addEventListener("click", (e) => {
