@@ -122,7 +122,7 @@
           '<button class="btn" type="submit">' + (zh ? "送出預約" : "Send request") + "</button>" +
         "</form>"
       : "";
-    return '<div class="days" role="tablist">' + dayButtons + "</div>" + slots + form;
+    return '<div class="days" role="group" aria-label="' + (zh ? "日期" : "Days") + '">' + dayButtons + "</div>" + slots + form;
   }
 
   function slip() {

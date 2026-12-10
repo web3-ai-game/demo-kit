@@ -16,6 +16,8 @@
   z-index: 5;
   background: var(--bg);
   border-bottom: 1px solid var(--line);
+  /* header is painted by shell.js; reserve its height so content does not shift */
+  min-height: 58.25px;
 }
 
 .top-inner {
@@ -483,6 +485,7 @@ html[lang="en"] .stamp {
 }
 
 @media (max-width: 799px) {
+  .top { min-height: 105.5px; }
   .top-inner { flex-wrap: wrap; gap: 8px 12px; }
   .prod { order: 3; width: 100%; }
   .stage { padding: 16px 0 40px; }
@@ -513,3 +516,8 @@ html[lang="en"] .stamp {
   .figure { font-size: 44px; }
   .letter-top { gap: 10px; }
 }
+
+/* Demo pages render <main> from JS; keep the footer below the fold until then. */
+.stage:empty { min-height: 100dvh; }
+
+.letter .field-label { color: var(--paper-muted); }
