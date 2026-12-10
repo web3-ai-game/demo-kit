@@ -12,13 +12,21 @@
     { id: "stock", zh: "庫存", en: "Inventory" }
   ];
 
+  // Order: ?lang= in the URL (remembered) > the visitor's earlier choice > browser language.
+  const browserLang = () => {
+    const list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
+    return /^zh/i.test(list[0] || "") ? "zh" : "en";
+  };
+  const urlLang = new URLSearchParams(window.location.search).get("lang");
+  if (urlLang === "zh" || urlLang === "en") {
+    try { localStorage.setItem(LANG_KEY, urlLang); } catch (e) {}
+  }
   const lang = () => {
     try {
       const v = localStorage.getItem(LANG_KEY) || localStorage.getItem("dw-demo-lang");
-      return v === "en" ? "en" : "zh";
-    } catch (e) {
-      return "zh";
-    }
+      if (v === "en" || v === "zh") return v;
+    } catch (e) {}
+    return browserLang();
   };
   const isZh = () => lang() !== "en";
   const tr = (zh, en) => (isZh() ? zh : en);
@@ -171,9 +179,63 @@
   };
 
   // ---- chrome ------------------------------------------------------------
+  const META = {
+    home: {
+      zh: ["OECE · 四個網頁小系統演示", "OECE 作品：線上預約、報價單、客服工單、庫存管理四個網頁小系統，點開就能試。示範資料，不用註冊，只存在你的瀏覽器。"],
+      en: ["OECE · Four small web app demos", "OECE work: online booking, quotes, support tickets and inventory. Open one and try it. Sample data, no sign-up, nothing leaves your browser."]
+    },
+    booking: {
+      zh: ["線上預約 · OECE", "線上預約演示：客人自己選服務、挑時段、留下聯絡方式；店家後台看每日預約、標記到店、設定公休。示範資料只存在你的瀏覽器。"],
+      en: ["Online booking · OECE", "Booking demo: customers pick a service and a time themselves; the owner sees each day, marks arrivals and closes days. Sample data stays in your browser."]
+    },
+    quote: {
+      zh: ["報價單 · OECE", "報價單演示：接案方幾分鐘開好報價，客戶線上看、簽名接受或婉拒。項目、折扣、稅金自動計算。示範資料只存在你的瀏覽器。"],
+      en: ["Quotes · OECE", "Quote demo: write a quote in minutes; the client reads it online and signs to accept or declines. Discount and tax add up by themselves. Sample data stays in your browser."]
+    },
+    ticket: {
+      zh: ["客服工單 · OECE", "客服工單演示：客人送出問題、追蹤進度；客服依狀態與緊急程度篩選、回覆、結案。示範資料只存在你的瀏覽器。"],
+      en: ["Support tickets · OECE", "Support demo: customers file issues and follow progress; the desk filters by status and urgency, replies and resolves. Sample data stays in your browser."]
+    },
+    stock: {
+      zh: ["庫存管理 · OECE", "庫存管理演示：進貨、出貨、盤點一鍵記錄，低於安全量自動提醒，可匯出 CSV。示範資料只存在你的瀏覽器。"],
+      en: ["Inventory · OECE", "Inventory demo: log stock in, out and counts in a tap, get flagged when anything runs low, export CSV. Sample data stays in your browser."]
+    }
+  };
+
+  const setMeta = (sel, value) => {
+    const el = document.querySelector(sel);
+    if (el) el.setAttribute("content", value);
+  };
+
   const applyLangAttr = () => {
     document.documentElement.lang = isZh() ? "zh-Hant" : "en";
     document.documentElement.dataset.lang = lang();
+    const m = META[productId()];
+    if (!m) return;
+    const [title, desc] = m[lang()];
+    document.title = title;
+    setMeta('meta[name="description"]', desc);
+    setMeta('meta[property="og:title"]', title);
+    setMeta('meta[property="og:description"]', desc);
+    setMeta('meta[property="og:locale"]', isZh() ? "zh_TW" : "en_US");
+  };
+
+  /* Re-rendering on a language switch must not wipe what someone was halfway through typing.
+     Fields backed by app state (data-f / data-lf / search boxes) are left to the app. */
+  const formFields = () => Array.from(document.querySelectorAll("#main form[id] [name]"))
+    .filter((el) => !el.dataset.f && !el.dataset.lf && el.type !== "search" && el.type !== "submit" && el.type !== "button");
+  const snapshotForms = () => formFields().map((el) => ({
+    key: el.form.id + ":" + el.name + ":" + (el.type === "radio" ? el.value : ""),
+    value: el.type === "checkbox" || el.type === "radio" ? el.checked : el.value
+  }));
+  const restoreForms = (snap) => {
+    const map = new Map(snap.map((x) => [x.key, x.value]));
+    formFields().forEach((el) => {
+      const key = el.form.id + ":" + el.name + ":" + (el.type === "radio" ? el.value : "");
+      if (!map.has(key)) return;
+      if (el.type === "checkbox" || el.type === "radio") el.checked = map.get(key);
+      else el.value = map.get(key);
+    });
   };
 
   const applyStatic = () => {
@@ -207,16 +269,25 @@
       "</div>";
   };
 
-  const emit = () => {
+  const emit = (keepForms) => {
+    const snap = keepForms ? snapshotForms() : null;
     applyLangAttr();
     applyStatic();
     paintChrome();
     listeners.forEach((fn) => fn());
+    if (snap) restoreForms(snap);
   };
 
   const setLang = (next) => {
-    try { localStorage.setItem(LANG_KEY, next === "en" ? "en" : "zh"); } catch (e) {}
-    emit();
+    const L = next === "en" ? "en" : "zh";
+    try { localStorage.setItem(LANG_KEY, L); } catch (e) {}
+    // keep the choice in the address bar so a copied link opens in the same language
+    try {
+      const u = new URL(window.location.href);
+      u.searchParams.set("lang", L);
+      window.history.replaceState(null, "", u);
+    } catch (e) {}
+    emit(true);
   };
 
   document.addEventListener("click", (e) => {

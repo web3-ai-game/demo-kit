@@ -6,7 +6,7 @@ window.QUOTE_SEED = {
   quotes: [
     {
       no: "Q-2026-014",
-      client: "Aylin 民宿",
+      client: { zh: "Aylin 民宿", en: "Aylin Guesthouse" },
       contact: "Aylin Demir",
       project: { zh: "三語品牌網站", en: "Three-language brand site" },
       issuedAgo: 2,
@@ -21,7 +21,7 @@ window.QUOTE_SEED = {
     },
     {
       no: "Q-2026-013",
-      client: "Kenji 拉麵",
+      client: { zh: "Kenji 拉麵", en: "Kenji Ramen" },
       contact: "Kenji Sato",
       project: { zh: "線上點餐頁", en: "Online ordering page" },
       issuedAgo: 6,
@@ -37,7 +37,7 @@ window.QUOTE_SEED = {
     },
     {
       no: "Q-2026-015",
-      client: "Mei 花店",
+      client: { zh: "Mei 花店", en: "Mei Florist" },
       contact: "",
       project: { zh: "節日預購頁", en: "Holiday pre-order page" },
       issuedAgo: 0,

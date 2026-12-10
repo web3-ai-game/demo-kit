@@ -86,7 +86,7 @@
       '<header class="doc-top"><div><div class="doc-brand">' + esc(S.studio.name) + '</div><div class="doc-muted">' + esc(S.studio.contact) + "</div></div>" +
         '<div class="doc-right"><div class="doc-h">' + tr("報價單", "Quotation") + '</div><div class="doc-muted num">' + esc(q.no) + "</div></div></header>" +
       '<div class="doc-meta">' +
-        "<div><div class=\"doc-label\">" + tr("客戶", "Client") + "</div><div>" + esc(q.client || "—") + "</div>" + (q.contact ? '<div class="doc-muted">' + esc(q.contact) + "</div>" : "") + "</div>" +
+        "<div><div class=\"doc-label\">" + tr("客戶", "Client") + "</div><div>" + esc(t(q.client) || "—") + "</div>" + (q.contact ? '<div class="doc-muted">' + esc(q.contact) + "</div>" : "") + "</div>" +
         "<div><div class=\"doc-label\">" + tr("專案", "Project") + "</div><div>" + esc(t(q.project) || "—") + "</div></div>" +
         "<div><div class=\"doc-label\">" + tr("開立日期", "Issued") + '</div><div class="num">' + q.issued + "</div>" +
           '<div class="doc-label" style="margin-top:6px">' + tr("有效至", "Valid until") + '</div><div class="num">' + validUntil(q) + "</div></div>" +
@@ -125,7 +125,7 @@
     const q = byId(ui.gsel);
     const chooser = visible.length > 1
       ? '<div class="chooser"><span class="hint">' + tr("示範用：切換要看哪一份", "Demo: pick which quote to view") + '</span><div class="chips">' +
-          visible.map((x) => '<button type="button" class="chip" data-gsel="' + x.id + '" aria-pressed="' + (x.id === q.id) + '">' + esc(x.client) + "</button>").join("") +
+          visible.map((x) => '<button type="button" class="chip" data-gsel="' + x.id + '" aria-pressed="' + (x.id === q.id) + '">' + esc(t(x.client)) + "</button>").join("") +
         "</div></div>"
       : "";
     return chooser + '<div class="q-guest">' + doc(q) + decision(q) + "</div>";
@@ -215,7 +215,7 @@
 
   function listItem(q) {
     return '<button type="button" class="item" data-sel="' + q.id + '" aria-current="' + (q.id === ui.sel) + '">' +
-      '<span><span class="item-title" data-li-title="' + q.id + '">' + esc(q.client || tr("（未填客戶）", "(no client)")) + " · " + esc(t(q.project) || "—") + "</span>" +
+      '<span><span class="item-title" data-li-title="' + q.id + '">' + esc(t(q.client) || tr("（未填客戶）", "(no client)")) + " · " + esc(t(q.project) || "—") + "</span>" +
         '<span class="item-sub num">' + esc(q.no) + " · " + q.issued + "</span></span>" +
       '<span class="item-end"><span class="num" data-li-total="' + q.id + '">' + DW.money(totals(q).total) + "</span>" + badge(q) + "</span></button>";
   }
@@ -255,7 +255,7 @@
       '<div class="card-head"><div><h2>' + tr("編輯報價", "Edit quote") + ' <span class="num muted">' + esc(q.no) + "</span></h2>" +
         '<p class="card-sub">' + tr("自動儲存。送出前客戶看不到。", "Saved as you type. The client can't see it until you send it.") + "</p></div>" + badge(q) + "</div>" +
       '<div class="form-grid">' +
-        '<label class="field-label"><span>' + tr("客戶名稱", "Client") + ' <span class="req">*</span></span><input class="field" data-f="client" value="' + esc(q.client) + '" placeholder="' + tr("公司或店名", "Company or shop") + '"></label>' +
+        '<label class="field-label"><span>' + tr("客戶名稱", "Client") + ' <span class="req">*</span></span><input class="field" data-f="client" value="' + esc(t(q.client)) + '" placeholder="' + tr("公司或店名", "Company or shop") + '"></label>' +
         '<label class="field-label"><span>' + tr("聯絡人", "Contact") + '</span><input class="field" data-f="contact" value="' + esc(q.contact) + '"></label>' +
         '<label class="field-label span-2"><span>' + tr("專案名稱", "Project") + ' <span class="req">*</span></span><input class="field" data-f="project" value="' + esc(t(q.project)) + '" placeholder="' + tr("例如：品牌網站改版", "e.g. website redesign") + '"></label>' +
       "</div>" +
@@ -292,7 +292,7 @@
     set("#t-total", DW.money(tt.total));
     q.items.forEach((it) => set('[data-amt="' + it.id + '"]', DW.money(it.qty * it.unit)));
     set('[data-li-total="' + q.id + '"]', DW.money(tt.total));
-    set('[data-li-title="' + q.id + '"]', (q.client || tr("（未填客戶）", "(no client)")) + " · " + (t(q.project) || "—"));
+    set('[data-li-title="' + q.id + '"]', (t(q.client) || tr("（未填客戶）", "(no client)")) + " · " + (t(q.project) || "—"));
     const pd = root.querySelector(".doc.print-only");
     if (pd) pd.outerHTML = doc(q, "print-only");
   }
@@ -359,7 +359,7 @@
         break;
       case "send": {
         const ok = q.items.some((it) => t(it.name).trim() && it.qty * it.unit > 0);
-        if (!q.client.trim() || !t(q.project).trim()) ui.err = tr("先填客戶名稱和專案名稱。", "Add the client and project name first.");
+        if (!t(q.client).trim() || !t(q.project).trim()) ui.err = tr("先填客戶名稱和專案名稱。", "Add the client and project name first.");
         else if (!ok) ui.err = tr("至少要有一項有名稱、有金額的項目。", "Add at least one line with a name and an amount.");
         else {
           ui.err = "";
@@ -367,7 +367,7 @@
           q.status = "sent";
           q.issued = today();
           persist();
-          DW.toast(tr("已送出給 ", "Sent to ") + q.client);
+          DW.toast(tr("已送出給 ", "Sent to ") + t(q.client));
         }
         render();
         break;
@@ -383,7 +383,7 @@
         const c = JSON.parse(JSON.stringify(q));
         Object.assign(c, {
           id: "q" + DW.uid(), no: "Q-2026-0" + state.seq++, status: "draft", issued: today(), signer: "", reason: "", decidedAt: null,
-          project: t(q.project), note: t(q.note),
+          client: t(q.client), project: t(q.project), note: t(q.note),
           items: q.items.map((it) => ({ id: lineId(), name: t(it.name), desc: t(it.desc), qty: it.qty, unit: it.unit }))
         });
         state.quotes.unshift(c);
